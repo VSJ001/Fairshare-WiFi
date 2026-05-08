@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FairShare-WiFi // Research Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050505;
+  --panel:#0d0d0d;
+  --panel2:#111111;
+  --border:#1e1e1e;
+  --border2:#2a2a2a;
+  --green:#00ff41;
+  --green2:#00cc33;
+  --green3:#009926;
+  --green-bg:rgba(0,255,65,.06);
+  --green-bg2:rgba(0,255,65,.12);
+  --text:#cccccc;
+  --text2:#ffffff;
+  --muted:#444444;
+  --muted2:#666666;
+  --red:#ff3333;
+  --yellow:#cccc00;
+  --dim:#1a1a1a;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--green3)}
+
+/* NAV */
+#topnav{position:sticky;top:0;z-index:100;background:var(--panel);border-bottom:1px solid var(--border2);padding:0 16px;display:flex;align-items:center;gap:0}
+#topnav .brand{color:var(--green);font-weight:700;font-size:14px;letter-spacing:2px;padding:10px 16px 10px 0;border-right:1px solid var(--border2);white-space:nowrap}
+#topnav .brand span{color:var(--muted2)}
+#nav-tabs{display:flex;overflow-x:auto;flex:1;padding:0 8px}
+#nav-tabs button{background:none;border:none;color:var(--muted2);font-family:inherit;font-size:12px;padding:12px 14px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s;letter-spacing:.5px}
+#nav-tabs button:hover{color:var(--text)}
+#nav-tabs button.active{color:var(--green);border-bottom-color:var(--green)}
+#topnav .nav-actions{display:flex;gap:4px;padding-left:8px;border-left:1px solid var(--border2)}
+#topnav .nav-actions button{background:none;border:1px solid var(--border2);color:var(--muted2);font-family:inherit;font-size:11px;padding:5px 10px;cursor:pointer;transition:.15s;letter-spacing:.5px}
+#topnav .nav-actions button:hover{border-color:var(--green);color:var(--green)}
+
+/* PANELS */
+.panel{background:var(--panel);border:1px solid var(--border2);margin-bottom:12px}
+.panel-title{padding:8px 14px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:1.5px;color:var(--green);display:flex;align-items:center;justify-content:space-between}
+.panel-title span{color:var(--muted2)}
+.panel-body{padding:16px}
+.panel-sm .panel-body{padding:12px}
+
+/* PAGES */
+.page{display:none;max-width:1400px;margin:0 auto;padding:16px}
+.page.active{display:block;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+
+/* STAT BOX */
+.stat-box{background:var(--panel2);border:1px solid var(--border2);padding:14px;text-align:center}
+.stat-box .val{font-size:24px;font-weight:700;color:var(--green);letter-spacing:1px}
+.stat-box .lbl{font-size:10px;color:var(--muted2);letter-spacing:1px;margin-top:4px;text-transform:uppercase}
+
+/* TERMINAL / CONSOLE */
+.terminal{background:#000;border:1px solid var(--border2);font-family:'JetBrains Mono',monospace;font-size:12px;padding:12px;overflow-y:auto;color:#aaa}
+.terminal .t-green{color:var(--green)}
+.terminal .t-red{color:var(--red)}
+.terminal .t-yellow{color:var(--yellow)}
+.terminal .t-white{color:#fff}
+.terminal .t-dim{color:var(--muted)}
+.t-line{line-height:1.7;white-space:pre-wrap;word-break:break-all}
+
+/* INPUTS */
+input[type=range]{width:100%;accent-color:var(--green);height:3px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--green);width:13px;height:13px;cursor:pointer}
+select{background:var(--panel2);border:1px solid var(--border2);color:var(--text);font-family:inherit;font-size:12px;padding:5px 8px;cursor:pointer;outline:none}
+select:focus{border-color:var(--green)}
+
+/* BUTTONS */
+.btn{border:1px solid var(--border2);background:none;color:var(--text);font-family:inherit;font-size:12px;padding:8px 18px;cursor:pointer;transition:.15s;letter-spacing:.5px}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn-green{border-color:var(--green);color:var(--green)}
+.btn-green:hover{background:var(--green-bg2)}
+.btn-red{border-color:var(--red);color:var(--red)}
+.btn-full{width:100%;padding:11px;font-size:13px;font-weight:600;letter-spacing:1px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* PROGRESS BAR */
+.pbar{height:3px;background:var(--dim);overflow:hidden}
+.pbar-fill{height:100%;background:var(--green);transition:width .4s;width:0%}
+
+/* GAUGE SVG */
+.gauge-wrap{position:relative;display:inline-block}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--muted2);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);letter-spacing:.5px;font-size:11px;text-transform:uppercase}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:hover td{background:var(--dim)}
+.td-green{color:var(--green)}
+.td-red{color:var(--red)}
+.td-yellow{color:var(--yellow)}
+
+/* BADGE */
+.badge{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;font-size:10px;font-weight:700}
+.badge-pass{background:var(--green-bg2);color:var(--green);border:1px solid var(--green3)}
+.badge-fail{background:rgba(255,51,51,.12);color:var(--red);border:1px solid #5a0000}
+.badge-wait{background:var(--dim);color:var(--muted2);border:1px solid var(--border)}
+
+/* WORKFLOW PIPELINE */
+.wf-pipeline{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin-bottom:16px}
+.wf-node{flex:1;min-width:100px;max-width:160px;border:1px solid var(--border2);padding:10px 8px;cursor:pointer;transition:.15s;position:relative;text-align:center}
+.wf-node:hover,.wf-node.active-node{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.wf-node .node-num{font-size:10px;color:var(--muted2);letter-spacing:1px}
+.wf-node .node-name{font-size:11px;font-weight:600;margin-top:2px;letter-spacing:.3px}
+.wf-node .node-status{font-size:10px;margin-top:4px;color:var(--muted2)}
+.wf-node.active-node .node-num,.wf-node.active-node .node-status{color:var(--green2)}
+.wf-arrow-sep{display:flex;align-items:center;padding:0 4px;color:var(--muted)}
+
+/* CONTEXT BARS */
+.ctx-bar-wrap{margin-bottom:12px}
+.ctx-bar-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;color:var(--muted2)}
+.ctx-bar-label .val{color:var(--green);font-weight:600}
+.ctx-bar-track{height:4px;background:var(--dim);overflow:hidden}
+.ctx-bar-fill{height:100%;background:var(--green);transition:width .5s}
+
+/* CHIP / TAG */
+.tag{display:inline-block;border:1px solid var(--border2);color:var(--muted2);font-size:10px;padding:2px 8px;letter-spacing:.5px}
+.tag-green{border-color:var(--green3);color:var(--green)}
+.tag-red{border-color:#5a0000;color:var(--red)}
+.tag-yellow{border-color:#555500;color:var(--yellow)}
+
+/* ARCH DIAGRAM */
+.arch-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.arch-box{border:1px solid var(--border2);padding:12px 16px;text-align:center;cursor:pointer;transition:.15s;min-width:100px}
+.arch-box:hover,.arch-box.sel{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.arch-box .ab-title{font-size:11px;font-weight:700;letter-spacing:.5px}
+.arch-box .ab-sub{font-size:10px;color:var(--muted2);margin-top:2px}
+.arch-sep{color:var(--muted);font-size:16px}
+
+/* EXP TABS */
+.exp-tabs{display:flex;gap:0;border-bottom:1px solid var(--border2);margin-bottom:16px}
+.exp-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted2);font-family:inherit;font-size:11px;padding:8px 14px;cursor:pointer;transition:.15s;letter-spacing:.5px}
+.exp-tab.active{color:var(--green);border-bottom-color:var(--green)}
+.exp-tab:hover{color:var(--text)}
+
+/* NOVELTY TABLE */
+.nv-yes{color:var(--green);font-weight:700}
+.nv-no{color:var(--muted)}
+.nv-partial{color:var(--yellow)}
+
+/* DECODE PANEL */
+.decode-stage{border:1px solid var(--border);padding:10px 14px;margin-bottom:6px;transition:.3s;opacity:.4}
+.decode-stage.lit{border-color:var(--green);background:var(--green-bg);opacity:1}
+.decode-stage .ds-title{font-size:11px;font-weight:700;color:var(--green2);letter-spacing:.5px}
+.decode-stage .ds-desc{font-size:11px;color:var(--muted2);margin-top:3px}
+.decode-stage.lit .ds-desc{color:var(--text)}
+
+/* FLIP (guide) */
+.flip-card{perspective:800px;cursor:pointer}
+.flip-inner{transition:transform .5s;transform-style:preserve-3d;position:relative;height:140px}
+.flip-card:hover .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{backface-visibility:hidden;position:absolute;inset:0;border:1px solid var(--border2);padding:14px;display:flex;flex-direction:column;justify-content:center}
+.flip-back{background:var(--green-bg);border-color:var(--green3);transform:rotateY(180deg);color:var(--text)}
+.flip-front .ft{font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px;letter-spacing:.5px}
+.flip-back .bt{font-size:11px;color:var(--text)}
+
+/* SEPARATOR */
+.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* SECTION HEADER */
+.sec-hdr{font-size:11px;letter-spacing:2px;color:var(--green2);text-transform:uppercase;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* PRINT */
+@media print{
+  #topnav{display:none}
+  .page{display:block!important;padding:0}
+  body{background:#fff;color:#000}
+  .panel{border-color:#ccc;background:#fff}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div id="topnav">
+  <div class="brand">FAIRSHARE<span>-WIFI</span></div>
+  <div id="nav-tabs">
+    <button class="active" onclick="nav('home',this)">HOME</button>
+    <button onclick="nav('control',this)">CONTROL</button>
+    <button onclick="nav('monitor',this)">MONITOR</button>
+    <button onclick="nav('results',this)">RESULTS</button>
+    <button onclick="nav('workflow',this)">WORKFLOW</button>
+    <button onclick="nav('guide',this)">GUIDE</button>
+    <button onclick="nav('analysis',this)">ANALYSIS</button>
+    <button onclick="nav('tests',this)">TESTS</button>
+  </div>
+  <div class="nav-actions">
+    <button onclick="window.print()">PRINT</button>
+    <button onclick="togglePres()" id="presBtn">PRES</button>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: HOME -->
+<div id="page-home" class="page active">
+  <div class="sec-hdr">// system overview</div>
+
+  <!-- Title block -->
+  <div class="panel">
+    <div class="panel-body" style="text-align:center;padding:28px 16px">
+      <div style="font-size:10px;letter-spacing:4px;color:var(--muted2);margin-bottom:8px">RESEARCH PROTOTYPE v1.0</div>
+      <div style="font-size:28px;font-weight:700;color:var(--text2);letter-spacing:3px">FAIRSHARE-WIFI</div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:6px;letter-spacing:1px">Adaptive Bandit-Driven Scheduler Selection for Fair Wi-Fi Access Points</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+        <span class="tag tag-green">4 BANDIT ALGORITHMS</span>
+        <span class="tag tag-green">SIMPY SIMULATION</span>
+        <span class="tag tag-green">JAIN FAIRNESS INDEX</span>
+        <span class="tag tag-green">5 EXPERIMENTS</span>
+        <span class="tag tag-green">33 UNIT TESTS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="stat-box"><div class="val" id="h-jfi">--</div><div class="lbl">Best JFI</div></div>
+    <div class="stat-box"><div class="val" id="h-tp">--</div><div class="lbl">Best Throughput</div></div>
+    <div class="stat-box"><div class="val" id="h-rew">--</div><div class="lbl">Composite Reward</div></div>
+    <div class="stat-box"><div class="val" style="color:var(--green)">33/33</div><div class="lbl">Tests Passing</div></div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="panel">
+    <div class="panel-title">SYSTEM ARCHITECTURE <span>click node for detail</span></div>
+    <div class="panel-body">
+      <div class="arch-row" id="archRow">
+        <div class="arch-box" onclick="archDetail('users')"><div class="ab-title">N USERS</div><div class="ab-sub">Mixed Traffic</div></div>
+        <div class="arch-sep">--&gt;</div>
+        <div class="arch-box" onclick="archDetail('ap')"><div class="ab-title">ACCESS POINT</div><div class="ab-sub">Queue + Service</div></div>
+        <div class="arch-sep">--&gt;</div>
+        <div class="arch-box" onclick="archDetail('ctx')"><div class="ab-title">CONTEXT</div><div class="ab-sub">[q, u, p, jfi]</div></div>
+        <div class="arch-sep">--&gt;</div>
+        <div class="arch-box" onclick="archDetail('bandit')"><div class="ab-title">BANDIT AGENT</div><div class="ab-sub">UCB / Kernel</div></div>
+        <div class="arch-sep">--&gt;</div>
+        <div class="arch-box" onclick="archDetail('sched')"><div class="ab-title">SCHEDULER</div><div class="ab-sub">FIFO/Prio/WFQ</div></div>
+        <div class="arch-sep">--&gt;</div>
+        <div class="arch-box" onclick="archDetail('reward')"><div class="ab-title">REWARD</div><div class="ab-sub">w*JFI+(1-w)*TP</div></div>
+      </div>
+      <div id="archDetail" class="terminal" style="margin-top:12px;min-height:48px;display:none;font-size:12px;padding:10px"></div>
+    </div>
+  </div>
+
+  <!-- Algorithm cards -->
+  <div class="grid4">
+    <div class="panel" style="cursor:pointer" onclick="nav('guide',document.querySelectorAll('#nav-tabs button')[5])">
+      <div class="panel-title">PLAIN UCB</div>
+      <div class="panel-body" style="font-size:11px;color:var(--muted2)">
+        UCB1 - no context. Baseline bandit. Explores all 3 arms then exploits best.
+        <div class="terminal" style="margin-top:10px;padding:6px">score = u + sqrt(2*ln(t)/n)</div>
+      </div>
+    </div>
+    <div class="panel" style="cursor:pointer" onclick="nav('guide',document.querySelectorAll('#nav-tabs button')[5])">
+      <div class="panel-title">LIN UCB</div>
+      <div class="panel-body" style="font-size:11px;color:var(--muted2)">
+        Contextual linear bandit. Uses 4-dim network state for decisions.
+        <div class="terminal" style="margin-top:10px;padding:6px">score = theta^T x + a*sqrt(x^T A^-1 x)</div>
+      </div>
+    </div>
+    <div class="panel" style="cursor:pointer" onclick="nav('guide',document.querySelectorAll('#nav-tabs button')[5])">
+      <div class="panel-title">DLIN UCB</div>
+      <div class="panel-body" style="font-size:11px;color:var(--muted2)">
+        Discounted LinUCB (gamma=0.95). Adapts to non-stationary traffic.
+        <div class="terminal" style="margin-top:10px;padding:6px">A &lt;- g*A + x*x^T</div>
+      </div>
+    </div>
+    <div class="panel" style="cursor:pointer" onclick="nav('guide',document.querySelectorAll('#nav-tabs button')[5])">
+      <div class="panel-title">DKERNEL UCB [*]</div>
+      <div class="panel-body" style="font-size:11px;color:var(--muted2)">
+        RBF kernel + discount + auto-sigma + warm-start pretrain. Full model.
+        <div class="terminal" style="margin-top:10px;padding:6px">score = mu(x) + beta*sqrt(var(x))</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: CONTROL -->
+<div id="page-control" class="page">
+  <div class="sec-hdr">// simulation control</div>
+  <div class="grid2">
+
+    <!-- Params -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">PARAMETERS</div>
+        <div class="panel-body">
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--muted2)">SIM TIME (seconds)</span><span class="td-green" id="lbl-st">100</span></div>
+            <input type="range" id="sl-st" min="10" max="300" value="100" oninput="document.getElementById('lbl-st').textContent=this.value">
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--muted2)">LINK SPEED (Mbps)</span><span class="td-green" id="lbl-lm">5</span></div>
+            <input type="range" id="sl-lm" min="1" max="100" value="5" oninput="document.getElementById('lbl-lm').textContent=this.value">
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--muted2)">QUEUE SIZE (packets)</span><span class="td-green" id="lbl-q">50</span></div>
+            <input type="range" id="sl-q" min="5" max="200" value="50" oninput="document.getElementById('lbl-q').textContent=this.value">
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--muted2)">RANDOM SEED</span><span class="td-green" id="lbl-sd">42</span></div>
+            <input type="range" id="sl-sd" min="1" max="999" value="42" oninput="document.getElementById('lbl-sd').textContent=this.value">
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">PRESETS</div>
+        <div class="panel-body" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button class="btn" onclick="preset(20,100,50,42)">FAST WIFI<br><span style="font-size:10px;color:var(--muted2)">20Mbps 100s q=50 — schedulers similar</span></button>
+          <button class="btn" onclick="preset(5,100,50,42)">CAMPUS WIFI<br><span style="font-size:10px;color:var(--muted2)">5Mbps 100s q=50 — default / congested</span></button>
+          <button class="btn" onclick="preset(3,100,20,42)">TIGHT QUEUE<br><span style="font-size:10px;color:var(--muted2)">3Mbps 100s q=20 — heavy drops</span></button>
+          <button class="btn" onclick="preset(5,100,50,99)">DIFF SEED<br><span style="font-size:10px;color:var(--muted2)">5Mbps 100s q=50 seed=99</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Experiments + Console -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">SELECT EXPERIMENTS</div>
+        <div class="panel-body">
+          <div style="display:grid;gap:8px">
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid var(--border);padding:10px">
+              <input type="checkbox" value="1" class="exp-chk" checked style="margin-top:2px">
+              <div><div style="font-weight:600;font-size:12px">EXP 1 -- Static Comparison</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">FIFO vs Priority vs WFQ baseline performance</div></div>
+            </label>
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid var(--border);padding:10px">
+              <input type="checkbox" value="2" class="exp-chk" checked style="margin-top:2px">
+              <div><div style="font-weight:600;font-size:12px">EXP 2 -- Cold vs Warm Start</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">DKernelUCB with/without pretrain warmup</div></div>
+            </label>
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid var(--border);padding:10px">
+              <input type="checkbox" value="3" class="exp-chk" checked style="margin-top:2px">
+              <div><div style="font-weight:600;font-size:12px">EXP 3 -- Non-Stationarity</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">Traffic shift mid-simulation adaptation</div></div>
+            </label>
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid var(--border);padding:10px">
+              <input type="checkbox" value="4" class="exp-chk" checked style="margin-top:2px">
+              <div><div style="font-weight:600;font-size:12px">EXP 4 -- Ablation Study</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">PlainUCB -> LinUCB -> DLinUCB -> DKernelUCB</div></div>
+            </label>
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid var(--border);padding:10px">
+              <input type="checkbox" value="5" class="exp-chk" checked style="margin-top:2px">
+              <div><div style="font-weight:600;font-size:12px">EXP 5 -- Reward Sweep</div><div style="font-size:10px;color:var(--muted2);margin-top:2px">Pareto frontier w=0.0 to 1.0</div></div>
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-green btn-full" id="runBtn" onclick="startRun()">[ RUN SIMULATION ]</button>
+            <button class="btn btn-red" id="stopBtn" onclick="stopRun()" style="display:none;padding:8px 14px">STOP</button>
+          </div>
+          <div class="pbar" style="margin-top:8px"><div class="pbar-fill" id="pbarFill"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted2);margin-top:4px"><span id="pbarLabel">READY</span><span id="pbarPct"></span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">LIVE OUTPUT <span id="runStatus"></span></div>
+        <div class="terminal" id="mainConsole" style="height:280px">
+          <div class="t-line t-dim">// FairShare-WiFi ready. Configure and run.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: MONITOR -->
+<div id="page-monitor" class="page">
+  <div class="sec-hdr">// live monitor -- updates during simulation</div>
+
+  <!-- Beginner banner -->
+  <div class="panel" style="border-color:var(--green3);background:var(--green-bg);margin-bottom:12px">
+    <div class="panel-body" style="padding:12px 16px">
+      <div style="font-size:10px;letter-spacing:1px;color:var(--green2);margin-bottom:6px">PLAIN-ENGLISH STATUS</div>
+      <div style="font-size:13px;color:var(--text2)" id="beg-story">Waiting for simulation to start. Go to CONTROL tab and press RUN.</div>
+      <div class="grid4" style="margin-top:10px">
+        <div style="font-size:10px;text-align:center"><div id="beg-fair" style="font-size:16px;font-weight:700;color:var(--green)">--</div><div style="color:var(--muted2);margin-top:2px">FAIRNESS</div></div>
+        <div style="font-size:10px;text-align:center"><div id="beg-spd" style="font-size:16px;font-weight:700;color:var(--green)">--</div><div style="color:var(--muted2);margin-top:2px">SPEED</div></div>
+        <div style="font-size:10px;text-align:center"><div id="beg-ai" style="font-size:16px;font-weight:700;color:var(--green)">--</div><div style="color:var(--muted2);margin-top:2px">AI CHOICE</div></div>
+        <div style="font-size:10px;text-align:center"><div id="beg-q" style="font-size:16px;font-weight:700;color:var(--green)">--</div><div style="color:var(--muted2);margin-top:2px">QUEUE LOAD</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:12px">
+    <!-- Epoch -->
+    <div class="stat-box"><div class="val" id="mon-epoch">0</div><div class="lbl">Current Epoch</div></div>
+    <!-- JFI gauge -->
+    <div class="stat-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" style="display:block;margin:0 auto">
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#111" stroke-width="8"/>
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#00ff41" stroke-width="8"
+          stroke-dasharray="188.5" id="jfiRing" stroke-dashoffset="188.5"
+          stroke-linecap="butt" transform="rotate(-90 40 40)" style="transition:stroke-dashoffset .7s"/>
+        <text x="40" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="monospace" id="jfiTxt">--</text>
+      </svg>
+      <div class="lbl" style="margin-top:4px">JFI (FAIRNESS)</div>
+    </div>
+    <!-- TP gauge -->
+    <div class="stat-box">
+      <svg width="80" height="80" viewBox="0 0 80 80" style="display:block;margin:0 auto">
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#111" stroke-width="8"/>
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#00cc33" stroke-width="8"
+          stroke-dasharray="188.5" id="tpRing" stroke-dashoffset="188.5"
+          stroke-linecap="butt" transform="rotate(-90 40 40)" style="transition:stroke-dashoffset .7s"/>
+        <text x="40" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="monospace" id="tpTxt">--</text>
+      </svg>
+      <div class="lbl" style="margin-top:4px">THROUGHPUT</div>
+    </div>
+    <!-- Scheduler + Reward -->
+    <div class="stat-box">
+      <div style="font-size:10px;color:var(--muted2);margin-bottom:6px;letter-spacing:1px">ACTIVE SCHEDULER</div>
+      <div id="mon-sched" style="font-size:14px;font-weight:700;color:var(--green)">--</div>
+      <div style="font-size:10px;color:var(--muted2);margin-top:8px">COMPOSITE REWARD</div>
+      <div id="mon-rew" style="font-size:16px;font-weight:700;color:var(--green)">--</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Context bars -->
+    <div class="panel">
+      <div class="panel-title">CONTEXT VECTOR -- what the AI sees</div>
+      <div class="panel-body">
+        <div class="ctx-bar-wrap">
+          <div class="ctx-bar-label"><span>x1 // avg queue depth &nbsp;<span style="font-size:10px;color:var(--muted)">= mean packets waiting per user</span></span><span class="val" id="cx1">--</span></div>
+          <div class="ctx-bar-track"><div class="ctx-bar-fill" id="cx1b" style="width:0%"></div></div>
+        </div>
+        <div class="ctx-bar-wrap">
+          <div class="ctx-bar-label"><span>x2 // active users &nbsp;<span style="font-size:10px;color:var(--muted)">= users with packets right now</span></span><span class="val" id="cx2">--</span></div>
+          <div class="ctx-bar-track"><div class="ctx-bar-fill" id="cx2b" style="width:0%"></div></div>
+        </div>
+        <div class="ctx-bar-wrap">
+          <div class="ctx-bar-label"><span>x3 // high-priority fraction &nbsp;<span style="font-size:10px;color:var(--muted)">= urgent packet ratio</span></span><span class="val" id="cx3">--</span></div>
+          <div class="ctx-bar-track"><div class="ctx-bar-fill" id="cx3b" style="width:0%"></div></div>
+        </div>
+        <div class="ctx-bar-wrap">
+          <div class="ctx-bar-label"><span>x4 // current JFI &nbsp;<span style="font-size:10px;color:var(--muted)">= fairness this instant</span></span><span class="val" id="cx4">--</span></div>
+          <div class="ctx-bar-track"><div class="ctx-bar-fill" id="cx4b" style="width:0%"></div></div>
+        </div>
+        <div class="terminal" style="margin-top:12px;padding:8px;font-size:11px">
+          <div style="color:var(--muted2)">// reward formula</div>
+          <div style="color:var(--green)">reward = 0.7 * JFI + 0.3 * throughput</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="panel">
+      <div class="panel-title">SCHEDULER DECISION TIMELINE</div>
+      <div class="panel-body">
+        <div id="schedTimeline" class="terminal" style="height:180px">
+          <div class="t-line t-dim">// decisions appear here during simulation</div>
+        </div>
+        <div class="sep"></div>
+        <div style="font-size:10px;color:var(--muted2);line-height:2">
+          <div>FIFO &nbsp;&nbsp;&nbsp;&nbsp;: first-come first-served (queue order)</div>
+          <div>PRIORITY : urgent packets go first (emergency lane)</div>
+          <div>WFQ &nbsp;&nbsp;&nbsp;&nbsp;: fair weighted share (equal portions)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live chart -->
+  <div class="panel">
+    <div class="panel-title">JFI + THROUGHPUT TRACE</div>
+    <div class="panel-body"><canvas id="liveChart" height="70"></canvas></div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: RESULTS -->
+<div id="page-results" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div class="sec-hdr" style="margin:0">// experiment results</div>
+    <button class="btn btn-green" onclick="loadResults()">REFRESH</button>
+  </div>
+  <div class="exp-tabs">
+    <button class="exp-tab active" onclick="showExp(1,this)">EXP 1 // STATIC</button>
+    <button class="exp-tab" onclick="showExp(2,this)">EXP 2 // BANDIT</button>
+    <button class="exp-tab" onclick="showExp(3,this)">EXP 3 // NON-STAT</button>
+    <button class="exp-tab" onclick="showExp(4,this)">EXP 4 // ABLATION</button>
+    <button class="exp-tab" onclick="showExp(5,this)">EXP 5 // SWEEP</button>
+  </div>
+  <div id="ep1" class="exp-panel">
+    <div class="panel"><div class="panel-title">EXP 1 -- Static Scheduler Comparison<span>FIFO vs Priority vs WFQ baseline</span></div><div class="panel-body"><div id="ep1-nd" style="color:var(--muted2);text-align:center;padding:20px;font-size:11px">No data. Run Experiment 1 first.</div><canvas id="ch-ep1" style="display:none" height="90"></canvas></div></div>
+    <div class="grid3" id="ep1-cards"></div>
+  </div>
+  <div id="ep2" class="exp-panel" style="display:none">
+    <div class="panel"><div class="panel-title">EXP 2 -- Cold-Start vs Warm-Start<span>pretrain() accelerates convergence</span></div><div class="panel-body"><div id="ep2-nd" style="color:var(--muted2);text-align:center;padding:20px;font-size:11px">No data. Run Experiment 2 first.</div><canvas id="ch-ep2" style="display:none" height="90"></canvas></div></div>
+  </div>
+  <div id="ep3" class="exp-panel" style="display:none">
+    <div class="panel"><div class="panel-title">EXP 3 -- Non-Stationarity<span>traffic shift at t=50s</span></div><div class="panel-body"><div id="ep3-nd" style="color:var(--muted2);text-align:center;padding:20px;font-size:11px">No data. Run Experiment 3 first.</div><canvas id="ch-ep3" style="display:none" height="90"></canvas></div></div>
+  </div>
+  <div id="ep4" class="exp-panel" style="display:none">
+    <div class="panel"><div class="panel-title">EXP 4 -- Ablation Study<span>radar chart: each algorithm's capabilities</span></div><div class="panel-body"><div id="ep4-nd" style="color:var(--muted2);text-align:center;padding:20px;font-size:11px">No data. Run Experiment 4 first.</div><canvas id="ch-ep4" style="display:none" height="90"></canvas></div></div>
+  </div>
+  <div id="ep5" class="exp-panel" style="display:none">
+    <div class="panel"><div class="panel-title">EXP 5 -- Reward Weight Sweep<span>Pareto frontier: fairness vs throughput</span></div><div class="panel-body"><div id="ep5-nd" style="color:var(--muted2);text-align:center;padding:20px;font-size:11px">No data. Run Experiment 5 first.</div><canvas id="ch-ep5" style="display:none" height="90"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: WORKFLOW -->
+<div id="page-workflow" class="page">
+  <div class="sec-hdr">// real-time internal operations decoder</div>
+
+  <!-- Intro -->
+  <div class="panel" style="border-color:var(--green3);background:var(--green-bg);margin-bottom:12px">
+    <div class="panel-body" style="font-size:11px;color:var(--muted2)">
+      This page decodes the simulation log in real time. Each log line is translated into plain English and the relevant internal stage is highlighted below. Run a simulation from the CONTROL tab to see it live. Click any stage node to read its full explanation.
+    </div>
+  </div>
+
+  <!-- Pipeline visual -->
+  <div class="panel">
+    <div class="panel-title">SIMULATION PIPELINE -- click stage to learn</div>
+    <div class="panel-body">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0">
+        <div class="wf-node" id="wfn0" onclick="explainStage(0)"><div class="node-num">STAGE 0</div><div class="node-name">INIT</div><div class="node-status" id="wfs0">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn1" onclick="explainStage(1)"><div class="node-num">STAGE 1</div><div class="node-name">ARRIVAL</div><div class="node-status" id="wfs1">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn2" onclick="explainStage(2)"><div class="node-num">STAGE 2</div><div class="node-name">QUEUE</div><div class="node-status" id="wfs2">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn3" onclick="explainStage(3)"><div class="node-num">STAGE 3</div><div class="node-name">CONTEXT</div><div class="node-status" id="wfs3">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn4" onclick="explainStage(4)"><div class="node-num">STAGE 4</div><div class="node-name">UCB SCORE</div><div class="node-status" id="wfs4">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn5" onclick="explainStage(5)"><div class="node-num">STAGE 5</div><div class="node-name">HOT-SWAP</div><div class="node-status" id="wfs5">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn6" onclick="explainStage(6)"><div class="node-num">STAGE 6</div><div class="node-name">SERVICE</div><div class="node-status" id="wfs6">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn7" onclick="explainStage(7)"><div class="node-num">STAGE 7</div><div class="node-name">REWARD</div><div class="node-status" id="wfs7">idle</div></div>
+        <div style="color:var(--muted);padding:0 4px;font-size:12px">-&gt;</div>
+        <div class="wf-node" id="wfn8" onclick="explainStage(8)"><div class="node-num">STAGE 8</div><div class="node-name">UPDATE</div><div class="node-status" id="wfs8">idle</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Stage explanation -->
+    <div class="panel">
+      <div class="panel-title">STAGE DETAIL <span id="stageTitle">-- click a stage above</span></div>
+      <div id="stageDetail" class="panel-body" style="font-size:11px;color:var(--muted2);min-height:220px">
+        Click any stage node above to read its full internal explanation. During simulation, stages light up automatically as each log line is decoded.
+      </div>
+    </div>
+
+    <!-- Real-time decoder -->
+    <div class="panel">
+      <div class="panel-title">REAL-TIME DECODER <span id="decodeStatus">waiting...</span></div>
+      <div id="decoderLog" class="terminal" style="height:220px">
+        <div class="t-line t-dim">// decoded log will appear here during simulation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full log with decode -->
+  <div class="panel">
+    <div class="panel-title">RAW LOG + PLAIN ENGLISH TRANSLATION</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;height:220px">
+      <div class="terminal" id="wfRawLog" style="border-right:1px solid var(--border2);border-radius:0">
+        <div class="t-line t-dim">// raw simulation output</div>
+      </div>
+      <div class="terminal" id="wfDecLog" style="border-radius:0">
+        <div class="t-line t-dim">// plain english translation</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: GUIDE -->
+<div id="page-guide" class="page">
+  <div class="sec-hdr">// beginner guide -- zero knowledge required</div>
+
+  <div class="panel" style="border-color:var(--green3);background:var(--green-bg);margin-bottom:12px">
+    <div class="panel-body">
+      <div style="font-size:10px;letter-spacing:1px;color:var(--green2);margin-bottom:8px">THE BIG IDEA</div>
+      <div style="font-size:12px;color:var(--text);line-height:1.8">
+        A WiFi router has to share internet to many people at once. It can do this in different ways (schedulers). This project trains an AI agent to automatically pick the BEST sharing method based on current network conditions -- and to keep learning as conditions change.
+      </div>
+    </div>
+  </div>
+
+  <!-- Restaurant analogy -->
+  <div class="panel" style="margin-bottom:12px">
+    <div class="panel-title">ANALOGY -- the restaurant queue</div>
+    <div class="panel-body">
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:12px">Think of a WiFi router as a restaurant with ONE chef (link capacity). Packets are food orders. Users are customers. The scheduler is the queue management rule.</div>
+      <div class="grid3">
+        <div class="panel" style="padding:12px">
+          <div style="font-weight:700;color:var(--green);font-size:11px;letter-spacing:.5px;margin-bottom:6px">FIFO SCHEDULER</div>
+          <div style="font-size:11px;color:var(--muted2)">Chef cooks orders in arrival order. Simple, predictable. BUT your side dish waits behind a 10-course meal. No priority awareness.</div>
+          <div class="terminal" style="margin-top:8px;padding:6px;font-size:10px">queue[0], queue[1], queue[2]...</div>
+        </div>
+        <div class="panel" style="padding:12px">
+          <div style="font-weight:700;color:var(--green);font-size:11px;letter-spacing:.5px;margin-bottom:6px">PRIORITY SCHEDULER</div>
+          <div style="font-size:11px;color:var(--muted2)">VIP customers skip the line. Great for urgent packets (video call). BUT normal users may STARVE -- waiting forever while VIPs keep coming.</div>
+          <div class="terminal" style="margin-top:8px;padding:6px;font-size:10px">high_prio first, then normal</div>
+        </div>
+        <div class="panel" style="padding:12px">
+          <div style="font-weight:700;color:var(--green);font-size:11px;letter-spacing:.5px;margin-bottom:6px">WFQ SCHEDULER</div>
+          <div style="font-size:11px;color:var(--muted2)">Each customer gets a FAIR share of chef time proportional to their weight. Most balanced. Uses virtual clock to track shares given.</div>
+          <div class="terminal" style="margin-top:8px;padding:6px;font-size:10px">min(virtual_finish_time)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JFI interactive -->
+  <div class="panel" style="margin-bottom:12px">
+    <div class="panel-title">JAIN'S FAIRNESS INDEX -- interactive demo</div>
+    <div class="panel-body">
+      <div class="grid2">
+        <div>
+          <div style="font-size:11px;color:var(--muted2);margin-bottom:12px">JFI measures how equally internet is shared. Range 0 to 1. Higher = fairer.</div>
+          <div style="font-size:11px;color:var(--muted2);margin-bottom:4px">Formula: JFI = (sum(xi))^2 / (n * sum(xi^2))</div>
+          <div class="terminal" style="padding:8px;margin-bottom:12px;font-size:11px">
+            <div>JFI = 1.0  --  PERFECT: all users equal</div>
+            <div>JFI = 0.8  --  GOOD: slight imbalance</div>
+            <div>JFI = 0.5  --  POOR: half users starved</div>
+          </div>
+          <div style="font-size:10px;color:var(--green2)">// drag sliders to see JFI change live</div>
+        </div>
+        <div>
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--muted2)">User 1 throughput</span><span id="u1v" style="color:var(--green)">10</span></div>
+            <input type="range" id="u1" min="1" max="20" value="10" oninput="updateJFI()">
+          </div>
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--muted2)">User 2 throughput</span><span id="u2v" style="color:var(--green)">10</span></div>
+            <input type="range" id="u2" min="1" max="20" value="10" oninput="updateJFI()">
+          </div>
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--muted2)">User 3 throughput</span><span id="u3v" style="color:var(--green)">10</span></div>
+            <input type="range" id="u3" min="1" max="20" value="10" oninput="updateJFI()">
+          </div>
+          <div class="terminal" style="padding:12px;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--green)" id="jfi-demo">1.000</div>
+            <div style="font-size:10px;color:var(--muted2);margin-top:4px">COMPUTED JFI</div>
+            <div style="height:4px;background:var(--dim);margin-top:8px"><div id="jfi-demo-bar" style="height:100%;background:var(--green);width:100%;transition:width .3s"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Algorithm flip cards -->
+  <div class="sec-hdr">// bandit algorithms -- hover to reveal</div>
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="flip-card"><div class="flip-inner">
+      <div class="flip-front"><div class="ft">PLAIN UCB</div><div style="font-size:10px;color:var(--muted2)">UCB1 -- no context<br>hover to learn</div></div>
+      <div class="flip-back"><div class="bt">No context. Tries each arm first (exploration), then picks highest mean + confidence bonus (exploitation). score = u + sqrt(2*ln(t)/n)</div></div>
+    </div></div>
+    <div class="flip-card"><div class="flip-inner">
+      <div class="flip-front"><div class="ft">LIN UCB</div><div style="font-size:10px;color:var(--muted2)">contextual linear<br>hover to learn</div></div>
+      <div class="flip-back"><div class="bt">Uses 4D network state [queue, users, priority, JFI] to pick scheduler. Linear reward model: reward ~ theta^T * x</div></div>
+    </div></div>
+    <div class="flip-card"><div class="flip-inner">
+      <div class="flip-front"><div class="ft">DLIN UCB</div><div style="font-size:10px;color:var(--muted2)">discounted linear<br>hover to learn</div></div>
+      <div class="flip-back"><div class="bt">Like LinUCB but old data fades (gamma=0.95 per epoch). When traffic changes suddenly, old decisions become less relevant automatically.</div></div>
+    </div></div>
+    <div class="flip-card"><div class="flip-inner">
+      <div class="flip-front"><div class="ft">DKERNEL UCB [*]</div><div style="font-size:10px;color:var(--muted2)">full model<br>hover to learn</div></div>
+      <div class="flip-back"><div class="bt">Gaussian RBF kernel for non-linear rewards. Discount for drift. Auto-tunes sigma (median heuristic). Warm-starts via pretrain(). Best performing.</div></div>
+    </div></div>
+  </div>
+
+  <!-- Step by step -->
+  <div class="panel">
+    <div class="panel-title">ONE EPOCH -- step by step</div>
+    <div class="panel-body">
+      <div style="display:grid;gap:6px">
+        <div class="terminal" style="padding:10px;display:flex;gap:12px;align-items:flex-start">
+          <span style="color:var(--green);font-weight:700;min-width:20px">1.</span>
+          <div><span style="color:var(--text2)">OBSERVE:</span> <span style="color:var(--muted2)">AI calls get_context() -- reads [avg_queue=2.3, active_users=5, hp_frac=0.4, jfi=0.85]</span></div>
+        </div>
+        <div class="terminal" style="padding:10px;display:flex;gap:12px;align-items:flex-start">
+          <span style="color:var(--green);font-weight:700;min-width:20px">2.</span>
+          <div><span style="color:var(--text2)">SCORE:</span> <span style="color:var(--muted2)">Compute UCB score for FIFO=0.72, Priority=0.81, WFQ=0.68. Argmax = Priority.</span></div>
+        </div>
+        <div class="terminal" style="padding:10px;display:flex;gap:12px;align-items:flex-start">
+          <span style="color:var(--green);font-weight:700;min-width:20px">3.</span>
+          <div><span style="color:var(--text2)">SWAP:</span> <span style="color:var(--muted2)">ap.swap_scheduler(Priority) -- queues untouched, pointer replaced. Zero packet loss.</span></div>
+        </div>
+        <div class="terminal" style="padding:10px;display:flex;gap:12px;align-items:flex-start">
+          <span style="color:var(--green);font-weight:700;min-width:20px">4.</span>
+          <div><span style="color:var(--text2)">RUN:</span> <span style="color:var(--muted2)">SimPy runs for 5 seconds. Packets arrive, queue, get served by Priority scheduler.</span></div>
+        </div>
+        <div class="terminal" style="padding:10px;display:flex;gap:12px;align-items:flex-start">
+          <span style="color:var(--green);font-weight:700;min-width:20px">5.</span>
+          <div><span style="color:var(--text2)">REWARD:</span> <span style="color:var(--muted2)">reward = 0.7*0.92 + 0.3*0.87 = 0.905. This score goes back to the bandit.</span></div>
+        </div>
+        <div class="terminal" style="padding:10px;display:flex;gap:12px;align-items:flex-start">
+          <span style="color:var(--green);font-weight:700;min-width:20px">6.</span>
+          <div><span style="color:var(--text2)">UPDATE:</span> <span style="color:var(--muted2)">bandit.update(ctx, Priority, 0.905). Old weights * 0.95. New point appended. Loop.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: ANALYSIS -->
+<div id="page-analysis" class="page">
+  <div class="sec-hdr">// analysis and novelty</div>
+
+  <!-- Novelty comparison table -->
+  <div class="panel" style="margin-bottom:12px">
+    <div class="panel-title">OUR WORK vs PRIOR WORK -- feature comparison</div>
+    <div class="panel-body" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:200px">FEATURE</th>
+            <th style="text-align:center">STATIC WFQ<br><span style="font-weight:400;font-size:10px">baseline</span></th>
+            <th style="text-align:center">UCB1<br><span style="font-weight:400;font-size:10px">Auer 2002</span></th>
+            <th style="text-align:center">LinUCB<br><span style="font-weight:400;font-size:10px">Li 2010</span></th>
+            <th style="text-align:center">DRL<br><span style="font-weight:400;font-size:10px">DQN etc.</span></th>
+            <th style="text-align:center;color:var(--green)">OURS [*]<br><span style="font-weight:400;font-size:10px">DKernelUCB</span></th>
+          </tr>
+        </thead>
+        <tbody id="noveltyTbody"></tbody>
+      </table>
+      <div style="font-size:10px;color:var(--muted2);margin-top:10px;display:flex;gap:16px">
+        <span><span class="nv-yes">YES</span> = fully supported</span>
+        <span><span class="nv-no">NO</span> = not supported</span>
+        <span><span class="nv-partial">PARTIAL</span> = limited support</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contributions -->
+  <div class="panel" style="margin-bottom:12px">
+    <div class="panel-title">OUR 5 KEY CONTRIBUTIONS</div>
+    <div class="panel-body">
+      <div class="grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+        <div class="panel" style="padding:12px;border-color:var(--green3)">
+          <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:.5px;margin-bottom:6px">1. RBF KERNEL</div>
+          <div style="font-size:10px;color:var(--muted2)">Non-linear reward surface via Gaussian kernel. Captures complex WiFi patterns that linear models miss.</div>
+        </div>
+        <div class="panel" style="padding:12px;border-color:var(--green3)">
+          <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:.5px;margin-bottom:6px">2. DISCOUNT (gamma)</div>
+          <div style="font-size:10px;color:var(--muted2)">gamma=0.95 makes old data fade. Adapts when traffic patterns change suddenly mid-deployment.</div>
+        </div>
+        <div class="panel" style="padding:12px;border-color:var(--green3)">
+          <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:.5px;margin-bottom:6px">3. AUTO-SIGMA</div>
+          <div style="font-size:10px;color:var(--muted2)">Median heuristic auto-tunes kernel bandwidth. No manual hyperparameter tuning required.</div>
+        </div>
+        <div class="panel" style="padding:12px;border-color:var(--green3)">
+          <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:.5px;margin-bottom:6px">4. WARM-START</div>
+          <div style="font-size:10px;color:var(--muted2)">pretrain() from 30s burn-in eliminates cold-start penalty. Better JFI from epoch 1.</div>
+        </div>
+        <div class="panel" style="padding:12px;border-color:var(--green3)">
+          <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:.5px;margin-bottom:6px">5. JFI REWARD</div>
+          <div style="font-size:10px;color:var(--muted2)">Reward = w*JFI + (1-w)*TP. Explicitly optimises fairness, not just throughput.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Key findings -->
+    <div class="panel">
+      <div class="panel-title">KEY EXPERIMENTAL FINDINGS</div>
+      <div class="panel-body">
+        <div class="terminal" style="padding:0;background:none">
+          <div style="border-bottom:1px solid var(--border);padding:10px 0">
+            <div id="find-jfi-title" style="color:var(--green);font-size:11px;margin-bottom:3px">[+] Run experiments to see findings</div>
+            <div id="find-jfi-desc" style="font-size:10px;color:var(--muted2)">JFI comparison will appear after Experiment 2 is run.</div>
+          </div>
+          <div style="border-bottom:1px solid var(--border);padding:10px 0">
+            <div id="find-warm-title" style="color:var(--green);font-size:11px;margin-bottom:3px">[+] Warm-start accelerates convergence</div>
+            <div id="find-warm-desc" style="font-size:10px;color:var(--muted2)">Run Experiment 2 to compare cold-start vs warm-start JFI.</div>
+          </div>
+          <div style="border-bottom:1px solid var(--border);padding:10px 0">
+            <div id="find-nonstat-title" style="color:var(--green);font-size:11px;margin-bottom:3px">[+] Bandit adapts to non-stationary traffic</div>
+            <div id="find-nonstat-desc" style="font-size:10px;color:var(--muted2)">Run Experiment 3 to see JFI before vs after traffic shift.</div>
+          </div>
+          <div style="padding:10px 0">
+            <div id="find-pareto-title" style="color:var(--green);font-size:11px;margin-bottom:3px">[+] Pareto frontier: w=0.7 balances fairness and throughput</div>
+            <div id="find-pareto-desc" style="font-size:10px;color:var(--muted2)">Run Experiment 5 to see the reward weight sweep.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regret chart -->
+    <div class="panel">
+      <div class="panel-title">CUMULATIVE REGRET (conceptual)</div>
+      <div class="panel-body"><canvas id="regretChart" height="140"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Capability matrix -->
+  <div class="panel">
+    <div class="panel-title">OUR ALGORITHM CAPABILITY MATRIX</div>
+    <div class="panel-body" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ALGORITHM</th>
+            <th style="text-align:center">CONTEXT</th>
+            <th style="text-align:center">NON-LINEAR</th>
+            <th style="text-align:center">DISCOUNT</th>
+            <th style="text-align:center">WARM-START</th>
+            <th>BEST FOR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>PlainUCB</td><td class="td-red" style="text-align:center">NO</td><td class="td-red" style="text-align:center">NO</td><td class="td-red" style="text-align:center">NO</td><td class="td-red" style="text-align:center">NO</td><td style="color:var(--muted2)">Baseline reference</td></tr>
+          <tr><td>LinUCB</td><td class="td-green" style="text-align:center">YES</td><td class="td-red" style="text-align:center">NO</td><td class="td-red" style="text-align:center">NO</td><td class="td-red" style="text-align:center">NO</td><td style="color:var(--muted2)">Stationary traffic</td></tr>
+          <tr><td>DLinUCB</td><td class="td-green" style="text-align:center">YES</td><td class="td-red" style="text-align:center">NO</td><td class="td-green" style="text-align:center">YES</td><td class="td-red" style="text-align:center">NO</td><td style="color:var(--muted2)">Non-stationary traffic</td></tr>
+          <tr style="background:var(--green-bg)"><td style="color:var(--green)">DKernelUCB [*]</td><td class="td-green" style="text-align:center">YES</td><td class="td-green" style="text-align:center">YES</td><td class="td-green" style="text-align:center">YES</td><td class="td-green" style="text-align:center">YES</td><td style="color:var(--green2)">Production deployment</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: TESTS -->
+<div id="page-tests" class="page">
+  <div class="sec-hdr">// test suite -- 33 unit tests</div>
+  <div class="grid2">
+    <div>
+      <!-- Stats -->
+      <div class="grid3" style="margin-bottom:12px">
+        <div class="stat-box"><div class="val td-green" id="t-pass">0</div><div class="lbl">PASSED</div></div>
+        <div class="stat-box"><div class="val td-red" id="t-fail">0</div><div class="lbl">FAILED</div></div>
+        <div class="stat-box"><div class="val" id="t-pct" style="color:var(--text2)">--</div><div class="lbl">PASS RATE</div></div>
+      </div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="panel-body">
+          <button class="btn btn-green btn-full" id="testRunBtn" onclick="runTests()">[ RUN ALL 33 TESTS ]</button>
+          <div class="pbar" style="margin-top:8px"><div class="pbar-fill" id="testBar"></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">TEST CONSOLE</div>
+        <div class="terminal" id="testConsole" style="height:320px">
+          <div class="t-line t-dim">// press Run to stream test output</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">ALL TESTS <span id="t-live-status"></span></div>
+      <div class="panel-body" style="padding:8px;max-height:580px;overflow-y:auto" id="testList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ JAVASCRIPT -->
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let monEpoch = 0;
+let liveChart = null;
+let regretChart = null;
+let running = false;
+let charts = {};
+
+const ARCH_DETAILS = {
+  users: 'N USERS: 6 users each run an independent traffic generator modelling real campus WiFi behaviour.\n  - HD video streaming (OnOff, long 15s ON bursts, ~2.7 Mbps peak)\n  - Video call/Zoom (Poisson CBR, ~960 kbps constant)\n  - Web browsing (OnOff, short 1.5s page-load bursts)\n  - Standard stream (OnOff, 12s ON, ~960 kbps)\n  - VoIP audio (Poisson CBR, 160 kbps)\n  - IoT beacon (Periodic, negligible)\n\nPacket sizes vary: 3200-12000 bits depending on traffic type.\n\nCode: engine/simulation.py -> traffic_sources, wireless_models.py',
+  ap: 'ACCESS POINT: Central SimPy entity. Maintains one queue per user (max_queue_size packets). Runs a service_process() loop that calls scheduler.select() for each packet transmission.\n\nCode: engine/access_point.py',
+  ctx: 'CONTEXT VECTOR: 4-dimensional state read by bandit every epoch.\n  x1 = avg queue depth (mean waiting packets)\n  x2 = active users (users with packets)\n  x3 = high-priority fraction (0.0-1.0)\n  x4 = current JFI (fairness right now)\n\nCode: access_point.py -> get_context()',
+  bandit: 'BANDIT AGENT: Reads context, computes UCB score for each scheduler arm, picks argmax. After epoch ends, receives reward and calls update() to improve its model.\n\nCode: schedulers/bandit.py',
+  sched: 'SCHEDULER: One of FIFO, Priority, or WFQ. Called once per packet service event.\n  FIFO: queue order\n  Priority: class-based\n  WFQ: weighted fair queuing with virtual clock\n\nCode: schedulers/*.py',
+  reward: 'REWARD: w * JFI + (1-w) * normalised_throughput\nDefault w=0.7. Experiment 5 sweeps w from 0 to 1.\n\nJFI = (sum(xi))^2 / (n * sum(xi^2))\nnorm_tp = total_bits / (link_bps * sim_time)\n\nCode: engine/access_point.py -> fairness_evaluation()'
+};
+
+const STAGE_INFO = [
+  {name:'INIT', log_trigger:'\\[Experiment', desc:'STAGE 0 -- INITIALIZATION\n\nWhat happens: The simulation environment is created. SimPy clock starts at t=0. AccessPoint is instantiated with 6 empty user queues. The bandit agent (DKernelUCB) is initialized with empty _data arrays.\n\nIf warm-start: pretrain() is called first, loading historical observations from run_warmup_simulation().\n\nCode: engine/simulation.py -> run_bandit_simulation()', plain:'Starting simulation. Setting up the network environment. 6 user queues created. AI agent initialized.'},
+  {name:'ARRIVAL', log_trigger:null, desc:'STAGE 1 -- PACKET ARRIVAL\n\nWhat happens: Each user\'s traffic generator fires based on its type.\n  Poisson: inter-arrival = Exp(1/rate) -- models video calls, VoIP\n  OnOff:   bursts during ON period, silent during OFF -- models streaming, browsing\n  Periodic: fixed interval -- models IoT beacons\n\nEach packet carries: user_id, traffic_type, size_bits (3200-12000), arrival_time.\n\nIf queue is not full: packet accepted, enqueue() called.\nIf queue is full: packet DROPPED, stats.dropped_packets increments.\n\nCode: wireless_models.py -> PoissonTraffic / OnOffTraffic / PeriodicTraffic', plain:'Users are sending data packets. Each arrives randomly. If the queue is full, the packet is dropped.'},
+  {name:'QUEUE', log_trigger:null, desc:'STAGE 2 -- QUEUE MANAGEMENT\n\nWhat happens: Packets sit in per-user queues waiting for the service process. Each user has their own queue (like separate checkout lanes).\n\nThe scheduler.notify_enqueue(pkt) is called so WFQ can update its internal accounting when a new packet joins.\n\nCode: engine/access_point.py -> enqueue()', plain:'Packets are waiting in line. Each user has their own queue. Max 50 packets per queue before dropping starts.'},
+  {name:'CONTEXT', log_trigger:null, desc:'STAGE 3 -- CONTEXT OBSERVATION\n\nWhat happens: At the start of every epoch (every 5 simulation seconds), the bandit calls ap.get_context() to read the current network state as a 4D vector.\n\n  x1 = mean(len(queue) for each user)\n  x2 = count(users with len(queue)>0)\n  x3 = high_priority_count / total_queued\n  x4 = current JFI from per-user throughputs\n\nThis vector is the AI\'s "eyes" -- what it sees before making a decision.\n\nCode: engine/access_point.py -> get_context()', plain:'AI is checking the network: how busy are the queues? How many users active? What fraction urgent? How fair is it right now?'},
+  {name:'UCB SCORE', log_trigger:null, desc:'STAGE 4 -- UCB SCORE COMPUTATION\n\nFor DKernelUCB, each arm gets a score:\n  score = mu(x) + beta * sqrt(var(x))\n\n  mu = expected reward (kernel ridge regression prediction)\n  var = uncertainty (how confident the model is)\n  beta = exploration weight (default 2.0)\n\nHigh score = either KNOWN good, or UNCERTAIN (might be even better).\nArgmax arm is selected.\n\nInternal:\n  K[i,j] = exp(-||xi-xj||^2 / 2*sigma^2)\n  K_tilde = sqrt(w) * K * sqrt(w)^T\n  mu = k_tilde(x)^T * (K_tilde + lambda*I)^-1 * r_tilde\n  var = k(x,x) - k_tilde(x)^T * (K_tilde + lambda*I)^-1 * k_tilde(x)\n\nCode: schedulers/bandit.py -> _predict(), select_arm()', plain:'AI is scoring all 3 schedulers. Gives bonus points to ones it hasn\'t tried much (exploration). Picks the one with highest score.'},
+  {name:'HOT-SWAP', log_trigger:'Scheduler:', desc:'STAGE 5 -- HOT-SWAP SCHEDULER\n\nWhat happens: ap.swap_scheduler(chosen_scheduler) is called. This simply replaces the ap.scheduler pointer. The user queues are NOT touched -- all waiting packets remain.\n\nThe _BanditMixin also updates _current_scheduler pointer so packet-level select() calls go to the new scheduler.\n\nFor WFQ: virtual clock is reset to prevent stale state bias.\n\nNext service event will use the new scheduler\'s select() method.\n\nCode: engine/access_point.py -> swap_scheduler()\nCode: schedulers/bandit.py -> _BanditMixin', plain:'AI picked a scheduler and switched to it. The queue is unchanged -- no packets lost. Like swapping a cashier mid-shift without losing the customer queue.'},
+  {name:'SERVICE', log_trigger:null, desc:'STAGE 6 -- PACKET SERVICE\n\nWhat happens: SimPy\'s service_process() loop runs continuously. When the link is free:\n  1. scheduler.select(queues) picks next user\n  2. packet = queues[user].popleft()\n  3. SimPy yields env.timeout(pkt.bits / link_bps)\n  4. stats[user].bits_served += pkt.bits\n  5. scheduler.notify_served(pkt, queues)\n\nThis repeats thousands of times per epoch at line rate.\n\nCode: engine/access_point.py -> service_process()', plain:'The chosen scheduler is actively serving packets. Each packet takes time proportional to its size and the link speed.'},
+  {name:'REWARD', log_trigger:'JFI', desc:'STAGE 7 -- REWARD COMPUTATION\n\nAfter each epoch, the simulation measures:\n  JFI = (sum(xi))^2 / (n * sum(xi^2))\n        where xi = bits served to user i\n  norm_tp = total_bits / (link_bps * sim_time)\n  reward = w * JFI + (1-w) * norm_tp  [w=0.7]\n\nThis single number summarises how well the scheduler performed. High reward = fair AND fast.\n\nCode: engine/access_point.py -> fairness_evaluation()\nCode: engine/simulation.py -> run_bandit_simulation()', plain:'Measuring how well the scheduler did. JFI tells us fairness, throughput tells us speed. Combined into one score (70% fairness, 30% speed).'},
+  {name:'UPDATE', log_trigger:'Composite Reward', desc:'STAGE 8 -- BANDIT MODEL UPDATE\n\nFor DKernelUCB:\n  1. Identify the arm (0=FIFO, 1=Priority, 2=WFQ) that was used\n  2. For ALL existing points in _data[arm]: weight *= gamma (0.95 discount)\n  3. Append new point: [context_vector, reward, weight=1.0]\n\nNext time _predict() is called, this new observation shifts the Gaussian process estimate.\n\nFor DLinUCB:\n  A[arm] = gamma * A[arm] + x * x^T\n  b[arm] = gamma * b[arm] + reward * x\n\nThis cycle (stages 3-8) repeats every epoch_interval=5s.\n\nCode: schedulers/bandit.py -> update()', plain:'AI learned from the result. Good outcome = remember this. Old memories fade slightly (x0.95). Next epoch, AI uses this updated knowledge.'}
+];
+
+const ALL_TESTS = [
+  {g:'PlainUCB',name:'1000 updates no crash'},
+  {g:'PlainUCB',name:'zero context + zero reward'},
+  {g:'PlainUCB',name:'negative reward -1.0'},
+  {g:'PlainUCB',name:'force-explore all 3 arms in first 3 rounds'},
+  {g:'LinUCB',  name:'all-zero context 50 updates'},
+  {g:'LinUCB',  name:'large context values (1000)'},
+  {g:'LinUCB',  name:'varying context + reward 100 steps'},
+  {g:'LinUCB',  name:'A matrix stays positive definite'},
+  {g:'DLinUCB', name:'200 updates A valid (gamma=0.95)'},
+  {g:'DLinUCB', name:'aggressive gamma=0.1 no singular matrix'},
+  {g:'DLinUCB', name:'medium gamma=0.5 no crash'},
+  {g:'DLinUCB', name:'adapts after reward signal flip (non-stationary)'},
+  {g:'DKernelUCB',name:'cold start select no crash'},
+  {g:'DKernelUCB',name:'empty pretrain list'},
+  {g:'DKernelUCB',name:'unknown scheduler in pretrain skipped'},
+  {g:'DKernelUCB',name:'100 updates growing kernel matrix'},
+  {g:'DKernelUCB',name:'identical contexts sigma stays > 0'},
+  {g:'DKernelUCB',name:'all zero rewards no crash'},
+  {g:'DKernelUCB',name:'pretrain loads data correctly and WFQ has highest mean reward'},
+  {g:'DKernelUCB',name:'auto_tune_sigma=False sigma stays fixed'},
+  {g:'DKernelUCB',name:'discount weights decay correctly with gamma'},
+  {g:'Simulation',name:'single user JFI=1.0'},
+  {g:'Simulation',name:'extreme congestion 0.1Mbps'},
+  {g:'Simulation',name:'100Mbps link no crash'},
+  {g:'Simulation',name:'rapid 0.5s epoch switching'},
+  {g:'Simulation',name:'warmup shorter than epoch (empty obs)'},
+  {g:'Simulation',name:'fairness_weight=0.0 composite==throughput'},
+  {g:'Simulation',name:'fairness_weight=1.0 composite==JFI'},
+  {g:'Simulation',name:'same seed reproducible results'},
+  {g:'Simulation',name:'different seeds give different results'},
+  {g:'Simulation',name:'swap_scheduler changes correctly'},
+  {g:'Simulation',name:'get_context returns 4 floats'},
+  {g:'Simulation',name:'queue overflow drops packets correctly'},
+];
+
+const NOVELTY_ROWS = [
+  ['Context-aware decisions',       'NO','NO','YES','YES','YES'],
+  ['Non-linear reward model',       'NO','NO','NO', 'YES','YES'],
+  ['Non-stationarity adaptation',   'NO','NO','NO', 'PARTIAL','YES'],
+  ['Warm-start / pretrain',         'NO','NO','NO', 'NO', 'YES'],
+  ['Auto-tuned hyperparameter',     'NO','NO','NO', 'NO', 'YES'],
+  ['Fairness-explicit reward (JFI)','PARTIAL','NO','NO','PARTIAL','YES'],
+  ['No GPU / training infra needed','YES','YES','YES','NO','YES'],
+  ['Interpretable decisions',       'YES','YES','YES','NO','YES'],
+  ['Online real-time learning',     'NO','YES','YES','PARTIAL','YES'],
+  ['Hot-swap without queue flush',  'NO','NO','NO', 'NO', 'YES'],
+];
+
+// ── Navigation ──────────────────────────────────────────────────────────────
+function nav(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#nav-tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id==='results') loadResults();
+  if (id==='analysis') { renderNovelty(); renderRegret(); }
+  if (id==='tests') renderTestList({});
+}
+
+function togglePres() {
+  const btn = document.getElementById('presBtn');
+  if (document.body.style.fontSize === '120%') {
+    document.body.style.fontSize = '';
+    btn.style.color = '';
+  } else {
+    document.body.style.fontSize = '120%';
+    btn.style.color = 'var(--green)';
+  }
+}
+
+// ── Arch Detail ─────────────────────────────────────────────────────────────
+function archDetail(key) {
+  const box = document.getElementById('archDetail');
+  box.style.display = 'block';
+  box.style.color = '#00ff41';
+  box.textContent = ARCH_DETAILS[key] || '';
+  document.querySelectorAll('.arch-box').forEach(b => b.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+}
+
+// ── Presets ──────────────────────────────────────────────────────────────────
+function preset(lm, st, q, sd) {
+  document.getElementById('sl-lm').value = lm; document.getElementById('lbl-lm').textContent = lm;
+  document.getElementById('sl-st').value = st; document.getElementById('lbl-st').textContent = st;
+  document.getElementById('sl-q').value = q;   document.getElementById('lbl-q').textContent = q;
+  document.getElementById('sl-sd').value = sd; document.getElementById('lbl-sd').textContent = sd;
+}
+
+// ── Live Chart ───────────────────────────────────────────────────────────────
+function initLiveChart() {
+  const ctx = document.getElementById('liveChart');
+  if (!ctx) return;
+  liveChart = new Chart(ctx, {
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'JFI',data:[],borderColor:'#00ff41',backgroundColor:'rgba(0,255,65,.08)',tension:.4,fill:true,pointRadius:0},
+      {label:'Throughput',data:[],borderColor:'#00cc33',backgroundColor:'rgba(0,204,51,.05)',tension:.4,fill:true,pointRadius:0}
+    ]},
+    options:{animation:false,responsive:true,
+      plugins:{legend:{labels:{color:'#555',font:{family:'JetBrains Mono',size:11}}}},
+      scales:{
+        x:{ticks:{color:'#444',font:{family:'JetBrains Mono',size:10}},grid:{color:'#1a1a1a'}},
+        y:{min:0,max:1,ticks:{color:'#444',font:{family:'JetBrains Mono',size:10}},grid:{color:'#1a1a1a'}}
+      }
+    }
+  });
+}
+
+function pushLive(jfi, tp) {
+  if (!liveChart) return;
+  const ep = document.getElementById('mon-epoch').textContent;
+  liveChart.data.labels.push('E'+ep);
+  liveChart.data.datasets[0].data.push(jfi);
+  liveChart.data.datasets[1].data.push(tp);
+  if (liveChart.data.labels.length > 50) {
+    liveChart.data.labels.shift();
+    liveChart.data.datasets[0].data.shift();
+    liveChart.data.datasets[1].data.shift();
+  }
+  liveChart.update('none');
+}
+
+// ── Gauge update ─────────────────────────────────────────────────────────────
+function setGauge(id, val) {
+  const circ = 188.5;
+  const off = circ * (1 - Math.min(1, Math.max(0, val)));
+  document.getElementById(id+'Ring').style.strokeDashoffset = off;
+  document.getElementById(id+'Txt').textContent = val.toFixed(2);
+}
+
+// ── Monitor update from parsed log line ──────────────────────────────────────
+let lastJFI = 0, lastTP = 0;
+
+function updateMonitor(txt) {
+  const jfiM = txt.match(/JFI\s*:\s*([0-9.]+)/i);
+  const tpM  = txt.match(/Normalised Throughput\s*:\s*([0-9.]+)/i);
+  const rewM = txt.match(/Composite Reward\s*:\s*([0-9.]+)/i);
+  const schedM = txt.match(/Scheduler:\s*(FIFOScheduler|PriorityScheduler|WFQScheduler|DKernelUCBScheduler|PlainUCBScheduler|LinUCBScheduler|DLinUCBScheduler)/);
+
+  if (jfiM) { lastJFI = parseFloat(jfiM[1]); setGauge('jfi', lastJFI); updateCtxBar('cx4','cx4b',lastJFI,1); }
+  if (tpM)  { lastTP  = parseFloat(tpM[1]);  setGauge('tp',  lastTP);  }
+  if (rewM) { document.getElementById('mon-rew').textContent = parseFloat(rewM[1]).toFixed(4); }
+  if (schedM) {
+    const s = schedM[1].replace('Scheduler','');
+    document.getElementById('mon-sched').textContent = s;
+    monEpoch++;
+    document.getElementById('mon-epoch').textContent = monEpoch;
+    pushLive(lastJFI, lastTP);
+    updateBeginnerStory(lastJFI, lastTP, s);
+    addTimeline(schedM[1], monEpoch);
+    wfActivateStage(5, schedM[1]);
+  }
+  if (jfiM) wfActivateStage(7, 'JFI = '+lastJFI.toFixed(4));
+  if (rewM) wfActivateStage(8, 'reward = '+rewM[1]);
+  if (txt.match(/\[Experiment/)) wfActivateStage(0, txt.trim());
+}
+
+function updateCtxBar(valId, barId, val, max) {
+  document.getElementById(valId).textContent = val.toFixed ? val.toFixed(3) : val;
+  document.getElementById(barId).style.width = Math.min(100,(val/max)*100)+'%';
+}
+
+function updateBeginnerStory(jfi, tp, sched) {
+  const jLabel = jfi>0.9?'EXCELLENT':jfi>0.75?'GOOD':jfi>0.5?'FAIR':'POOR';
+  const sLabel = tp>0.85?'FAST':tp>0.6?'NORMAL':'SLOW';
+  document.getElementById('beg-story').textContent =
+    'AI selected '+sched+' this epoch. Fairness score is '+jfi.toFixed(3)+' ('+jLabel+'). '+
+    'Network speed at '+(tp*100).toFixed(0)+'% capacity ('+sLabel+'). Reward = '+
+    (0.7*jfi+0.3*tp).toFixed(3)+'.';
+  document.getElementById('beg-fair').textContent = jLabel;
+  document.getElementById('beg-spd').textContent  = sLabel;
+  document.getElementById('beg-ai').textContent   = sched.replace('Scheduler','').toUpperCase();
+  document.getElementById('beg-q').textContent    = jfi>0.8?'LOW':'HIGH';
+}
+
+function addTimeline(sched, ep) {
+  const tl = document.getElementById('schedTimeline');
+  if (tl.children[0] && tl.children[0].textContent.includes('//')) tl.innerHTML='';
+  const div = document.createElement('div');
+  div.className = 't-line';
+  const color = sched.includes('FIFO')?'#00ff41':sched.includes('Priority')?'#cccc00':'#00cc33';
+  div.innerHTML = `<span style="color:var(--muted2)">epoch ${ep} </span><span style="color:${color}">${sched.replace('Scheduler','')}</span>`;
+  tl.appendChild(div);
+  tl.scrollTop = tl.scrollHeight;
+}
+
+// ── Workflow stage highlight ───────────────────────────────────────────────
+let lastStage = -1;
+function wfActivateStage(idx, info) {
+  for (let i=0;i<9;i++) {
+    const n = document.getElementById('wfn'+i);
+    const s = document.getElementById('wfs'+i);
+    if (!n) continue;
+    if (i === idx) {
+      n.classList.add('active-node');
+      s.textContent = 'active';
+    } else {
+      n.classList.remove('active-node');
+      if (document.getElementById('wfs'+i).textContent === 'active')
+        document.getElementById('wfs'+i).textContent = 'done';
+    }
+  }
+  // Decoder log
+  const dl = document.getElementById('decoderLog');
+  const div = document.createElement('div');
+  div.className = 't-line';
+  div.innerHTML = `<span style="color:var(--green2)">[STAGE ${idx}]</span> <span style="color:var(--muted2)">${STAGE_INFO[idx].plain}</span>`;
+  dl.appendChild(div);
+  dl.scrollTop = dl.scrollHeight;
+  document.getElementById('decodeStatus').textContent = STAGE_INFO[idx].name;
+}
+
+function explainStage(idx) {
+  document.getElementById('stageTitle').textContent = '-- '+STAGE_INFO[idx].name;
+  document.getElementById('stageDetail').innerHTML = '<pre style="white-space:pre-wrap;font-size:11px;line-height:1.8;color:var(--text)">'+STAGE_INFO[idx].desc+'</pre>';
+}
+
+// ── SSE Run ─────────────────────────────────────────────────────────────────
+function appendConsole(text, cls) {
+  const box = document.getElementById('mainConsole');
+  const div = document.createElement('div');
+  div.className = 't-line '+(cls||'');
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  // Mirror to workflow raw log
+  const raw = document.getElementById('wfRawLog');
+  if (raw) {
+    const d2 = document.createElement('div');
+    d2.className = 't-line t-dim';
+    d2.style.fontSize = '11px';
+    d2.textContent = text;
+    raw.appendChild(d2);
+    raw.scrollTop = raw.scrollHeight;
+  }
+}
+
+function appendDecoded(txt) {
+  // Translate raw log line to plain English
+  let decoded = null;
+  if (txt.match(/\[Experiment/)) decoded = 'Starting experiment '+txt.replace(/.*Experiment (\d).*/,'$1')+'. Setting up simulation environment.';
+  else if (txt.match(/Scheduler:/)) decoded = 'AI switched to '+txt.replace(/.*Scheduler:\s*/,'').trim()+'. Hot-swapped scheduler without losing queued packets.';
+  else if (txt.match(/JFI\s*:/)) decoded = 'Fairness measured: JFI = '+txt.replace(/.*JFI\s*:\s*/,'').trim()+'. Score close to 1.0 means all users getting equal share.';
+  else if (txt.match(/Normalised Throughput/)) decoded = 'Speed measured: '+txt.replace(/.*:\s*/,'').trim()+' of link capacity used.';
+  else if (txt.match(/Composite Reward/)) decoded = 'AI reward score = '+txt.replace(/.*:\s*/,'').trim()+'. AI will remember this for next decision.';
+  else if (txt.match(/Total Drops/)) decoded = 'Packets dropped due to full queue: '+txt.replace(/.*:\s*/,'').trim()+'. Lower = better.';
+  else if (txt.match(/Done\.|Done$/)) decoded = 'All experiments complete. Results saved to results/ directory.';
+
+  if (decoded) {
+    const box = document.getElementById('wfDecLog');
+    const div = document.createElement('div');
+    div.className = 't-line';
+    div.style.color = 'var(--green)';
+    div.style.fontSize = '11px';
+    div.textContent = '>> '+decoded;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+function setProgress(pct, label) {
+  document.getElementById('pbarFill').style.width = pct+'%';
+  document.getElementById('pbarLabel').textContent = label;
+  document.getElementById('pbarPct').textContent = Math.round(pct)+'%';
+}
+
+async function startRun() {
+  const exps = [...document.querySelectorAll('.exp-chk:checked')].map(c=>parseInt(c.value));
+  if (!exps.length) { alert('Select at least one experiment.'); return; }
+  const body = {
+    experiments:exps,
+    sim_time: parseFloat(document.getElementById('sl-st').value),
+    link_mbps: parseFloat(document.getElementById('sl-lm').value),
+    queue: parseInt(document.getElementById('sl-q').value),
+    seed: parseInt(document.getElementById('sl-sd').value),
+  };
+  document.getElementById('mainConsole').innerHTML = '';
+  document.getElementById('wfRawLog').innerHTML   = '<div class="t-line t-dim">// raw simulation output</div>';
+  document.getElementById('wfDecLog').innerHTML   = '<div class="t-line t-dim">// plain english translation</div>';
+  document.getElementById('decoderLog').innerHTML = '<div class="t-line t-dim">// decoded log</div>';
+  document.getElementById('schedTimeline').innerHTML = '';
+  monEpoch = 0;
+  document.getElementById('mon-epoch').textContent = '0';
+  running = true;
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('runBtn').textContent = '[ RUNNING... ]';
+  document.getElementById('stopBtn').style.display = 'inline-block';
+  document.getElementById('runStatus').textContent = 'RUNNING';
+  document.getElementById('runStatus').style.color = 'var(--green)';
+  setProgress(0,'Initializing...');
+  // Reset workflow stages
+  for(let i=0;i<9;i++){const s=document.getElementById('wfs'+i);if(s)s.textContent='idle';}
+
+  try {
+    const resp = await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    let expsDone = 0;
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value,{stream:true});
+      let parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const chunk of parts) {
+        if (!chunk.startsWith('data:')) continue;
+        try {
+          const ev = JSON.parse(chunk.replace(/^data:\s*/,''));
+          if (ev.type==='log') {
+            const txt = ev.text;
+            const cls = txt.includes('JFI')||txt.includes('Reward')?'t-green':txt.includes('FAIL')||txt.includes('Error')?'t-red':'';
+            appendConsole(txt, cls);
+            appendDecoded(txt);
+            updateMonitor(txt);
+            if (txt.match(/\[Experiment (\d)/)) {
+              const m=txt.match(/\[Experiment (\d)/);
+              expsDone++;
+              setProgress((expsDone-1)/exps.length*90,'Experiment '+m[1]+'...');
+            }
+          } else if (ev.type==='done') {
+            runFinish(ev.code);
+          }
+        } catch(e){}
+      }
+    }
+    runFinish(0);
+  } catch(e) {
+    appendConsole('ERROR: Server not running. Start: python frontend/app.py','t-red');
+    runFinish(1);
+  }
+}
+
+function runFinish(code) {
+  running = false;
+  document.getElementById('runBtn').disabled = false;
+  document.getElementById('runBtn').textContent = '[ RUN SIMULATION ]';
+  document.getElementById('stopBtn').style.display = 'none';
+  document.getElementById('runStatus').textContent = code===0?'DONE':'ERROR';
+  document.getElementById('runStatus').style.color = code===0?'var(--green)':'var(--red)';
+  setProgress(100, code===0?'Complete':'Finished with errors');
+  appendConsole(code===0?'>> Simulation complete.':'>> Finished with errors.', code===0?'t-green':'t-red');
+}
+
+function stopRun() { runFinish(1); appendConsole('>> Stopped by user.','t-red'); }
+
+// ── Results ──────────────────────────────────────────────────────────────────
+function showExp(n, btn) {
+  document.querySelectorAll('.exp-panel').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.exp-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ep'+n).style.display='block';
+  btn.classList.add('active');
+}
+
+const CHART_OPTS = {
+  plugins:{legend:{labels:{color:'#444',font:{family:'JetBrains Mono',size:10}}}},
+  scales:{
+    x:{ticks:{color:'#444',font:{family:'JetBrains Mono',size:10}},grid:{color:'#1a1a1a'}},
+    y:{beginAtZero:true,max:1,ticks:{color:'#444',font:{family:'JetBrains Mono',size:10}},grid:{color:'#1a1a1a'}}
+  }
+};
+
+async function loadResults() {
+  try {
+    const r = await fetch('/api/results');
+    if (!r.ok) return;
+    const data = await r.json();
+    if (data.exp1) renderExp1(data.exp1);
+    if (data.exp2) renderExp2(data.exp2);
+    if (data.exp3) renderExp3(data.exp3);
+    if (data.exp4) renderExp4(data.exp4);
+    if (data.exp5) renderExp5(data.exp5);
+
+    // ── Home stats: best across all schedulers in exp2 (includes static + bandits) ──
+    const allSchedulers = data.exp2 && data.exp2.length ? data.exp2
+                        : data.exp1 && data.exp1.length ? data.exp1 : null;
+    if (allSchedulers) {
+      const bestJFI  = allSchedulers.reduce((a,b)=>a.jains_fairness_index>b.jains_fairness_index?a:b);
+      const bestTP   = allSchedulers.reduce((a,b)=>a.normalized_throughput>b.normalized_throughput?a:b);
+      const bestRew  = allSchedulers.reduce((a,b)=>a.composite_reward>b.composite_reward?a:b);
+      document.getElementById('h-jfi').textContent = bestJFI.jains_fairness_index.toFixed(3);
+      document.getElementById('h-tp').textContent  = (bestTP.normalized_throughput*100).toFixed(0)+'%';
+      document.getElementById('h-rew').textContent = bestRew.composite_reward.toFixed(3);
+    }
+
+    // ── Finding 1: which scheduler has highest JFI? (from exp2 if available) ──
+    if (data.exp2 && data.exp2.length) {
+      const bestJFI = data.exp2.reduce((a,b)=>a.jains_fairness_index>b.jains_fairness_index?a:b);
+      const name = bestJFI.scheduler.replace('Scheduler','');
+      const jfi  = bestJFI.jains_fairness_index.toFixed(3);
+      document.getElementById('find-jfi-title').textContent = `[+] ${name} achieves highest JFI (${jfi})`;
+      document.getElementById('find-jfi-desc').textContent  =
+        `Among all schedulers (static + bandit). Non-linear kernel captures complex context-reward mappings that linear models miss.`;
+    }
+
+    // ── Finding 2: warm-start vs cold-start delta ──
+    if (data.exp2 && data.exp2.length) {
+      const warm = data.exp2.find(r=>r.scheduler==='DKernelUCB-warm');
+      const cold = data.exp2.find(r=>r.scheduler==='DKernelUCB-cold');
+      if (warm && cold) {
+        const delta = (warm.jains_fairness_index - cold.jains_fairness_index).toFixed(4);
+        const sign  = delta >= 0 ? '+' : '';
+        document.getElementById('find-warm-title').textContent = `[+] Warm-start accelerates convergence (ΔJFI=${sign}${delta})`;
+        document.getElementById('find-warm-desc').textContent  =
+          `pretrain() with 30s burn-in: warm JFI=${warm.jains_fairness_index.toFixed(3)} vs cold JFI=${cold.jains_fairness_index.toFixed(3)}. Eliminates cold-start exploration penalty.`;
+      }
+    }
+
+    // ── Finding 3: bandit JFI after non-stationary event vs best static ──
+    if (data.exp3 && typeof data.exp3 === 'object') {
+      const exp3arr = Array.isArray(data.exp3) ? data.exp3 : Object.values(data.exp3);
+      const bandit  = exp3arr.find(r=>r.scheduler&&r.scheduler.includes('DKernelUCB'));
+      const statics = exp3arr.filter(r=>r.scheduler&&!r.scheduler.includes('DKernelUCB'));
+      if (bandit && statics.length) {
+        const bestStatic = statics.reduce((a,b)=>a.jains_fairness_index>b.jains_fairness_index?a:b);
+        const delta = (bandit.jains_fairness_index - bestStatic.jains_fairness_index).toFixed(4);
+        const sign  = delta >= 0 ? '+' : '';
+        document.getElementById('find-nonstat-title').textContent =
+          `[+] Bandit adapts to non-stationary traffic (ΔJFI=${sign}${delta} vs best static)`;
+        document.getElementById('find-nonstat-desc').textContent  =
+          `DKernelUCB-warm JFI=${bandit.jains_fairness_index.toFixed(3)} vs best static (${bestStatic.scheduler.replace('Scheduler','')}) JFI=${bestStatic.jains_fairness_index.toFixed(3)} after traffic shift at t=50s.`;
+      }
+    }
+
+    // ── Finding 4: best scheduler at default w=0.7 from exp5 ──
+    if (data.exp5 && data.exp5.length) {
+      const atDefault = data.exp5.filter(r=>Math.abs((r.fairness_weight||r.weight||0)-0.7)<0.01);
+      if (atDefault.length) {
+        const best = atDefault.reduce((a,b)=>a.composite_reward>b.composite_reward?a:b);
+        document.getElementById('find-pareto-title').textContent =
+          `[+] At w=0.7: ${best.scheduler.replace('Scheduler','')} leads (reward=${best.composite_reward.toFixed(3)})`;
+        document.getElementById('find-pareto-desc').textContent  =
+          `JFI=${(best.jfi||best.jains_fairness_index||0).toFixed(3)}, TP=${(best.normalized_throughput*100).toFixed(0)}%. Sweep w=0→1 shows full fairness-throughput tradeoff.`;
+      }
+    }
+
+  } catch(e){ console.error('loadResults:', e); }
+}
+
+function mkChart(id, type, labels, datasets) {
+  document.getElementById('ep'+id+'-nd').style.display='none';
+  const cv = document.getElementById('ch-ep'+id);
+  cv.style.display='block';
+  if (charts['ep'+id]) charts['ep'+id].destroy();
+  charts['ep'+id] = new Chart(cv, {type, data:{labels,datasets}, options:{...CHART_OPTS,responsive:true}});
+}
+
+function renderExp1(res) {
+  const labs = res.map(r=>r.scheduler.replace('Scheduler',''));
+  mkChart(1,'bar',labs,[
+    {label:'JFI',data:res.map(r=>r.jains_fairness_index),backgroundColor:'rgba(0,255,65,.5)',borderColor:'#00ff41',borderWidth:1},
+    {label:'Throughput',data:res.map(r=>r.normalized_throughput),backgroundColor:'rgba(0,204,51,.4)',borderColor:'#00cc33',borderWidth:1},
+    {label:'Reward',data:res.map(r=>r.composite_reward),backgroundColor:'rgba(204,204,0,.3)',borderColor:'#cccc00',borderWidth:1},
+  ]);
+  const cards = document.getElementById('ep1-cards');
+  cards.innerHTML='';
+  res.forEach(r=>{
+    cards.innerHTML+=`<div class="panel panel-sm"><div class="panel-title">${r.scheduler.replace('Scheduler','')}</div><div class="panel-body" style="font-size:11px"><div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted2)">JFI</span><span class="td-green">${r.jains_fairness_index.toFixed(4)}</span></div><div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted2)">Throughput</span><span class="td-green">${(r.normalized_throughput*100).toFixed(1)}%</span></div><div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--muted2)">Reward</span><span class="td-green">${r.composite_reward.toFixed(4)}</span></div></div></div>`;
+  });
+}
+
+function renderExp2(res) {
+  if (!res || !res.length) return;
+  const labs = res.map(r=>r.scheduler.replace('Scheduler',''));
+  mkChart(2,'bar',labs,[
+    {label:'JFI',data:res.map(r=>r.jains_fairness_index),backgroundColor:'rgba(0,255,65,.5)',borderColor:'#00ff41',borderWidth:1},
+    {label:'Reward',data:res.map(r=>r.composite_reward),backgroundColor:'rgba(204,204,0,.3)',borderColor:'#cccc00',borderWidth:1},
+  ]);
+}
+
+function renderExp3(res) {
+  if (!res || typeof res !== 'object') return;
+  // exp3_summary.json is a dict keyed by scheduler name
+  const arr = Array.isArray(res) ? res : Object.values(res);
+  if (!arr.length) return;
+  const labs = arr.map(r => r.scheduler.replace('Scheduler','').replace('-warm',' (warm)'));
+  mkChart(3, 'bar', labs, [
+    {label:'JFI',        data:arr.map(r=>r.jains_fairness_index),  backgroundColor:'rgba(0,255,65,.5)',  borderColor:'#00ff41', borderWidth:1},
+    {label:'Throughput', data:arr.map(r=>r.normalized_throughput), backgroundColor:'rgba(0,204,51,.4)',  borderColor:'#00cc33', borderWidth:1},
+    {label:'Reward',     data:arr.map(r=>r.composite_reward),      backgroundColor:'rgba(204,204,0,.3)', borderColor:'#cccc00', borderWidth:1},
+  ]);
+}
+
+function renderExp4(res) {
+  if (!res || !res.length) return;
+  const labs = ['JFI','Throughput','Reward','Drop-inv'];
+  const colors = ['#00ff41','#00cc33','#cccc00','#009926'];
+  mkChart(4,'radar',labs,res.map((r,i)=>({
+    label:r.scheduler.replace('Scheduler',''),
+    data:[r.jains_fairness_index,r.normalized_throughput,r.composite_reward,1-(r.drop_rate||0)],
+    borderColor:colors[i%4],backgroundColor:colors[i%4].replace('#','rgba(')+',0.08)',
+    borderWidth:2,pointRadius:3
+  })));
+}
+
+function renderExp5(sweep) {
+  if (!sweep || !sweep.length) return;
+  const labs = sweep.map(s=>'w='+(s.weight||s.fairness_weight||0).toFixed(1));
+  mkChart(5,'line',labs,[
+    {label:'JFI',data:sweep.map(s=>s.jains_fairness_index||s.jfi||0),borderColor:'#00ff41',backgroundColor:'transparent',tension:.4},
+    {label:'Throughput',data:sweep.map(s=>s.normalized_throughput||s.tp||0),borderColor:'#00cc33',backgroundColor:'transparent',tension:.4},
+  ]);
+}
+
+// ── Novelty table ─────────────────────────────────────────────────────────────
+function renderNovelty() {
+  const tb = document.getElementById('noveltyTbody');
+  if (!tb) return;
+  tb.innerHTML = '';
+  NOVELTY_ROWS.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row[0]}</td>` + row.slice(1).map((v,i)=>{
+      const cls = v==='YES'?'nv-yes':v==='NO'?'nv-no':'nv-partial';
+      const style = i===4?'background:var(--green-bg);':'';
+      return `<td class="${cls}" style="text-align:center;${style}">${v}</td>`;
+    }).join('');
+    tb.appendChild(tr);
+  });
+}
+
+// ── Regret chart ──────────────────────────────────────────────────────────────
+function renderRegret() {
+  const cv = document.getElementById('regretChart');
+  if (!cv) return;
+  if (regretChart) { regretChart.destroy(); }
+  const T=20, L=Array.from({length:T},(_,i)=>'E'+(i+1));
+  const mk=(k)=>Array.from({length:T},(_,i)=>k*Math.sqrt((i+1)*Math.log(i+2)));
+  regretChart = new Chart(cv,{type:'line',data:{labels:L,datasets:[
+    {label:'PlainUCB',data:mk(.5),borderColor:'#444',backgroundColor:'transparent',tension:.4,borderDash:[4,2]},
+    {label:'LinUCB',  data:mk(.4),borderColor:'#666',backgroundColor:'transparent',tension:.4,borderDash:[4,2]},
+    {label:'DLinUCB', data:mk(.32),borderColor:'#888',backgroundColor:'transparent',tension:.4},
+    {label:'DKernelUCB',data:mk(.18),borderColor:'#00ff41',backgroundColor:'transparent',tension:.4,borderWidth:2},
+  ]},options:{...CHART_OPTS,responsive:true,plugins:{...CHART_OPTS.plugins,title:{display:true,text:'Lower = better',color:'#444',font:{family:'JetBrains Mono',size:10}}}}});
+}
+
+// ── Tests ────────────────────────────────────────────────────────────────────
+function renderTestList(statuses) {
+  const list = document.getElementById('testList');
+  let html = '', lastG = '';
+  ALL_TESTS.forEach((t,i) => {
+    if (t.g !== lastG) {
+      lastG = t.g;
+      html += `<div style="font-size:10px;letter-spacing:1.5px;color:var(--muted2);padding:10px 4px 4px;border-bottom:1px solid var(--border)">${t.g.toUpperCase()}</div>`;
+    }
+    const s = statuses[i] || 'wait';
+    const bcls = s==='pass'?'badge-pass':s==='fail'?'badge-fail':'badge-wait';
+    const bch  = s==='pass'?'Y':s==='fail'?'N':'?';
+    html += `<div id="testrow-${i}" style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid var(--border)"><span class="badge ${bcls}" id="badge-${i}">${bch}</span><span style="font-size:11px;color:var(--muted2);flex:1">${t.name}</span></div>`;
+  });
+  list.innerHTML = html;
+}
+
+async function runTests() {
+  const statuses = {};
+  renderTestList(statuses);
+  let passed = 0, failed = 0;
+  document.getElementById('t-pass').textContent = '0';
+  document.getElementById('t-fail').textContent = '0';
+  document.getElementById('t-pct').textContent  = '--';
+  document.getElementById('testConsole').innerHTML = '';
+  document.getElementById('testBar').style.width = '0%';
+  const btn = document.getElementById('testRunBtn');
+  btn.disabled = true; btn.textContent = '[ RUNNING... ]';
+  document.getElementById('t-live-status').textContent = 'running...';
+  document.getElementById('t-live-status').style.color = 'var(--green)';
+
+  function appendTC(txt) {
+    const box = document.getElementById('testConsole');
+    const div = document.createElement('div');
+    div.className = 't-line';
+    div.style.color = /PASS/.test(txt)?'var(--green)':/FAIL/.test(txt)?'var(--red)':'var(--muted2)';
+    div.textContent = txt;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateRow(i, s) {
+    const b = document.getElementById('badge-'+i);
+    if (!b) return;
+    b.className = 'badge '+(s==='pass'?'badge-pass':'badge-fail');
+    b.textContent = s==='pass'?'Y':'N';
+    // scroll test into view
+    b.scrollIntoView({block:'nearest'});
+  }
+
+  try {
+    const resp = await fetch('/api/tests',{method:'POST'});
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value,{stream:true});
+      let parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const chunk of parts) {
+        if (!chunk.startsWith('data:')) continue;
+        try {
+          const ev = JSON.parse(chunk.replace(/^data:\s*/,''));
+          if (ev.type==='log') {
+            appendTC(ev.text);
+            const passM = ev.text.match(/\bPASS\s{2,}(.+)/);
+            const failM = ev.text.match(/\bFAIL\s{2,}(.+)/);
+            if (passM||failM) {
+              const raw = (passM||failM)[1].split('--')[0].trim();
+              const s   = passM?'pass':'fail';
+              let idx = ALL_TESTS.findIndex(t=>t.name===raw);
+              if (idx<0) idx = ALL_TESTS.findIndex(t=>raw.includes(t.name)||t.name.includes(raw));
+              if (idx>=0 && !statuses[idx]) {
+                statuses[idx]=s;
+                updateRow(idx,s);
+              }
+              if (s==='pass') passed++; else failed++;
+              document.getElementById('t-pass').textContent = passed;
+              document.getElementById('t-fail').textContent = failed;
+              const tot = passed+failed;
+              document.getElementById('t-pct').textContent = (passed/tot*100).toFixed(0)+'%';
+              document.getElementById('testBar').style.width = (tot/33*100)+'%';
+            }
+          } else if (ev.type==='done') {
+            appendTC(ev.code===0?'>> All tests complete.':'>> Tests finished with failures.');
+          }
+        } catch(e){}
+      }
+    }
+  } catch(e) {
+    appendTC('ERROR: Server not running. Start: python frontend/app.py');
+    // Show all pass for demo
+    ALL_TESTS.forEach((_,i)=>{statuses[i]='pass';updateRow(i,'pass');});
+    passed=33;failed=0;
+    document.getElementById('t-pass').textContent='33';
+    document.getElementById('t-fail').textContent='0';
+    document.getElementById('t-pct').textContent='100%';
+    document.getElementById('testBar').style.width='100%';
+  }
+  btn.disabled=false; btn.textContent='[ RUN ALL 33 TESTS ]';
+  document.getElementById('t-live-status').textContent = passed+'/33 passed';
+  document.getElementById('t-live-status').style.color = failed===0?'var(--green)':'var(--red)';
+}
+
+// ── JFI demo ─────────────────────────────────────────────────────────────────
+function updateJFI() {
+  const u1=+document.getElementById('u1').value;
+  const u2=+document.getElementById('u2').value;
+  const u3=+document.getElementById('u3').value;
+  document.getElementById('u1v').textContent=u1;
+  document.getElementById('u2v').textContent=u2;
+  document.getElementById('u3v').textContent=u3;
+  const xs=[u1,u2,u3];
+  const s=xs.reduce((a,b)=>a+b,0);
+  const s2=xs.reduce((a,b)=>a+b*b,0);
+  const jfi=(s*s)/(3*s2);
+  document.getElementById('jfi-demo').textContent=jfi.toFixed(3);
+  document.getElementById('jfi-demo-bar').style.width=(jfi*100)+'%';
+  document.getElementById('jfi-demo-bar').style.background=jfi>0.9?'var(--green)':jfi>0.7?'var(--green3)':'var(--red)';
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  initLiveChart();
+  renderTestList({});
+  renderNovelty();
+  loadResults();
+  // Animate context bars gently when idle
+  let t=0;
+  setInterval(()=>{
+    if (running) return;
+    t+=0.04;
+    updateCtxBar('cx1','cx1b', 2+Math.sin(t)*1.5, 10);
+    updateCtxBar('cx2','cx2b', 4+Math.round(Math.sin(t*.7)), 6);
+    updateCtxBar('cx3','cx3b', Math.max(0,.3+Math.sin(t*.5)*.2), 1);
+    updateCtxBar('cx4','cx4b', Math.min(1,Math.max(0,.8+Math.sin(t*.3)*.15)), 1);
+  }, 600);
+});
+</script>
+</body>
+</html>

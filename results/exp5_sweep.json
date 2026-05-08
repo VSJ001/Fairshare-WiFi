@@ -1,0 +1,354 @@
+[
+  {
+    "fairness_weight": 0.0,
+    "throughput_weight": 1.0,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.813976
+  },
+  {
+    "fairness_weight": 0.0,
+    "throughput_weight": 1.0,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.811056
+  },
+  {
+    "fairness_weight": 0.0,
+    "throughput_weight": 1.0,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.808864
+  },
+  {
+    "fairness_weight": 0.1,
+    "throughput_weight": 0.9,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.7902505946682143
+  },
+  {
+    "fairness_weight": 0.1,
+    "throughput_weight": 0.9,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.7877322322492867
+  },
+  {
+    "fairness_weight": 0.1,
+    "throughput_weight": 0.9,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.7880107495486431
+  },
+  {
+    "fairness_weight": 0.2,
+    "throughput_weight": 0.8,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.7665251893364288
+  },
+  {
+    "fairness_weight": 0.2,
+    "throughput_weight": 0.8,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.7644084644985734
+  },
+  {
+    "fairness_weight": 0.2,
+    "throughput_weight": 0.8,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.7671574990972863
+  },
+  {
+    "fairness_weight": 0.3,
+    "throughput_weight": 0.7,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.7427997840046429
+  },
+  {
+    "fairness_weight": 0.3,
+    "throughput_weight": 0.7,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.74108469674786
+  },
+  {
+    "fairness_weight": 0.3,
+    "throughput_weight": 0.7,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.7463042486459293
+  },
+  {
+    "fairness_weight": 0.4,
+    "throughput_weight": 0.6,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.7190743786728572
+  },
+  {
+    "fairness_weight": 0.4,
+    "throughput_weight": 0.6,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.7177609289971467
+  },
+  {
+    "fairness_weight": 0.4,
+    "throughput_weight": 0.6,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.7254509981945724
+  },
+  {
+    "fairness_weight": 0.5,
+    "throughput_weight": 0.5,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.6953489733410716
+  },
+  {
+    "fairness_weight": 0.5,
+    "throughput_weight": 0.5,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.6944371612464334
+  },
+  {
+    "fairness_weight": 0.5,
+    "throughput_weight": 0.5,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.7045977477432155
+  },
+  {
+    "fairness_weight": 0.6,
+    "throughput_weight": 0.4,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.6716235680092859
+  },
+  {
+    "fairness_weight": 0.6,
+    "throughput_weight": 0.4,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.6711133934957201
+  },
+  {
+    "fairness_weight": 0.6,
+    "throughput_weight": 0.4,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.6837444972918586
+  },
+  {
+    "fairness_weight": 0.7,
+    "throughput_weight": 0.3,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.6478981626775002
+  },
+  {
+    "fairness_weight": 0.7,
+    "throughput_weight": 0.3,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.6477896257450068
+  },
+  {
+    "fairness_weight": 0.7,
+    "throughput_weight": 0.3,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.6628912468405017
+  },
+  {
+    "fairness_weight": 0.8,
+    "throughput_weight": 0.2,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.6241727573457144
+  },
+  {
+    "fairness_weight": 0.8,
+    "throughput_weight": 0.2,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.6244658579942934
+  },
+  {
+    "fairness_weight": 0.8,
+    "throughput_weight": 0.2,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.6420379963891447
+  },
+  {
+    "fairness_weight": 0.9,
+    "throughput_weight": 0.1,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.6004473520139287
+  },
+  {
+    "fairness_weight": 0.9,
+    "throughput_weight": 0.1,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.6011420902435801
+  },
+  {
+    "fairness_weight": 0.9,
+    "throughput_weight": 0.1,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.6211847459377879
+  },
+  {
+    "fairness_weight": 1.0,
+    "throughput_weight": 0.0,
+    "scheduler": "FIFOScheduler",
+    "jfi": 0.576721946682143,
+    "normalized_throughput": 0.813976,
+    "composite_reward": 0.576721946682143
+  },
+  {
+    "fairness_weight": 1.0,
+    "throughput_weight": 0.0,
+    "scheduler": "PriorityScheduler",
+    "jfi": 0.5778183224928668,
+    "normalized_throughput": 0.811056,
+    "composite_reward": 0.5778183224928668
+  },
+  {
+    "fairness_weight": 1.0,
+    "throughput_weight": 0.0,
+    "scheduler": "WFQScheduler",
+    "jfi": 0.6003314954864309,
+    "normalized_throughput": 0.808864,
+    "composite_reward": 0.6003314954864309
+  },
+  {
+    "fairness_weight": 0.0,
+    "throughput_weight": 1.0,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6265380032508884,
+    "normalized_throughput": 0.6550912,
+    "composite_reward": 0.6550912
+  },
+  {
+    "fairness_weight": 0.1,
+    "throughput_weight": 0.9,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6265380032508884,
+    "normalized_throughput": 0.6550912,
+    "composite_reward": 0.6522358803250888
+  },
+  {
+    "fairness_weight": 0.2,
+    "throughput_weight": 0.8,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6265380032508884,
+    "normalized_throughput": 0.6550912,
+    "composite_reward": 0.6493805606501777
+  },
+  {
+    "fairness_weight": 0.3,
+    "throughput_weight": 0.7,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6265380032508884,
+    "normalized_throughput": 0.6550912,
+    "composite_reward": 0.6465252409752664
+  },
+  {
+    "fairness_weight": 0.4,
+    "throughput_weight": 0.6,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6298241759992392
+  },
+  {
+    "fairness_weight": 0.5,
+    "throughput_weight": 0.5,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6269046199990491
+  },
+  {
+    "fairness_weight": 0.6,
+    "throughput_weight": 0.4,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6239850639988589
+  },
+  {
+    "fairness_weight": 0.7,
+    "throughput_weight": 0.3,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6210655079986687
+  },
+  {
+    "fairness_weight": 0.8,
+    "throughput_weight": 0.2,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6181459519984784
+  },
+  {
+    "fairness_weight": 0.9,
+    "throughput_weight": 0.1,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6152263959982883
+  },
+  {
+    "fairness_weight": 1.0,
+    "throughput_weight": 0.0,
+    "scheduler": "DKernelUCBScheduler",
+    "jfi": 0.6123068399980981,
+    "normalized_throughput": 0.6415024,
+    "composite_reward": 0.6123068399980981
+  }
+]
