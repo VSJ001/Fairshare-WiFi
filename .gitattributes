@@ -1,0 +1,5 @@
+frontend/templates/*.html  linguist-vendored
+frontend/static/*           linguist-vendored
+*.csv                       linguist-generated
+*.png                       binary
+*.pdf                       binary
